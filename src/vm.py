@@ -6,6 +6,16 @@ WORD_BITS = 32
 WORD_MASK = (1 << WORD_BITS) - 1
 
 
+def bitreverse(value):
+    """Развернуть ровно 32 бита беззнакового слова."""
+    value &= WORD_MASK
+    result = 0
+    for _ in range(WORD_BITS):
+        result = (result << 1) | (value & 1)
+        value >>= 1
+    return result
+
+
 class VirtualMachine:
     """Исполняет команды последовательно до конца машинного кода."""
 
@@ -39,6 +49,10 @@ class VirtualMachine:
             self.write(item["D"], self.read(self.read(c) + b))
         elif opcode == 247:
             self.write(self.read(c), self.read(b))
+        elif opcode == 155:
+            source = self.read(item["D"]) + c
+            target = self.read(item["E"]) + b
+            self.write(target, bitreverse(self.read(source)))
         else:
             raise ValueError(f"Команда ещё не реализована: {opcode}")
 
