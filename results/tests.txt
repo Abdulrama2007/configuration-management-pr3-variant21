@@ -1,0 +1,41 @@
+test_in_place (test_bitreverse.BitreverseTests.test_in_place)
+Совпадение адресов источника и результата допустимо. ... ok
+test_known_values (test_bitreverse.BitreverseTests.test_known_values)
+Значения включают старший бит и чередующиеся биты. ... ok
+test_offsets (test_bitreverse.BitreverseTests.test_offsets)
+B — смещение результата, C — смещение операнда. ... ok
+test_target_outside_memory (test_bitreverse.BitreverseTests.test_target_outside_memory)
+Выход адреса результата за память запрещён. ... ok
+test_assemble_and_run (test_cli.CliTests.test_assemble_and_run)
+Собрать файл, запустить его и прочитать настоящий дамп. ... ok
+test_bad_binary (test_cli.CliTests.test_bad_binary)
+Повреждённый бинарный файл приводит к коду завершения 2. ... ok
+test_boundaries (test_codec.CodecTests.test_boundaries)
+Минимальные и максимальные значения сохраняются точно. ... ok
+test_corrupted_code (test_codec.CodecTests.test_corrupted_code)
+Неизвестный код, обрыв и резервные биты запрещены. ... ok
+test_specification (test_codec.CodecTests.test_specification)
+Проверить все четыре эталона и обратное преобразование. ... ok
+test_comments (test_parser.ParserTests.test_comments)
+Пустые строки, регистр и комментарии допустимы. ... ok
+test_fields (test_parser.ParserTests.test_fields)
+Команды имеют ожидаемые поля. ... ok
+test_invalid_source (test_parser.ParserTests.test_invalid_source)
+Ошибочные поля и синтаксис отклоняются. ... ok
+test_three_vectors (test_vectors.VectorTests.test_three_vectors)
+Ожидания вычисляются независимым строковым способом. ... ok
+test_copy (test_vm.MemoryTests.test_copy)
+Массив копируется без изменения исходных ячеек. ... ok
+test_empty_program (test_vm.MemoryTests.test_empty_program)
+Пустая программа сохраняет нулевую память. ... ok
+test_indirect_read (test_vm.MemoryTests.test_indirect_read)
+READ использует память[C] + B, а не C + B. ... ok
+test_out_of_bounds (test_vm.MemoryTests.test_out_of_bounds)
+Косвенные адреса и диапазоны строго проверяются. ... ok
+test_separate_memory (test_vm.MemoryTests.test_separate_memory)
+Запись по нулевому адресу не изменяет машинный код. ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.077s
+
+OK
