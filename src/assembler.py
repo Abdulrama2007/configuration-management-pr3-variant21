@@ -1,0 +1,44 @@
+"""Разбор традиционного ассемблера в поля инструкций УВМ."""
+
+SPECS = {
+    "LOAD": (70, 5, (("B", 8, 15), ("C", 23, 13))),
+    "READ": (189, 6, (("B", 8, 5), ("C", 13, 15), ("D", 28, 15))),
+    "WRITE": (247, 5, (("B", 8, 15), ("C", 23, 15))),
+    "BITREV": (155, 6, (("B", 8, 5), ("C", 13, 5),
+                         ("D", 18, 15), ("E", 33, 15))),
+}
+
+
+def parse(text):
+    """Вернуть список словарей A, B, C, D, E из текста программы."""
+    instructions = []
+    for number, line in enumerate(text.splitlines(), 1):
+        line = line.split(";", 1)[0].strip()
+        if line:
+            try:
+                instructions.append(parse_line(line))
+            except ValueError as error:
+                raise ValueError(f"Строка {number}: {error}") from error
+    return instructions
+
+
+def parse_line(line):
+    """Проверить мнемонику, число аргументов и границы полей."""
+    parts = line.split(maxsplit=1)
+    name = parts[0].upper()
+    if name not in SPECS:
+        raise ValueError(f"Неизвестная команда: {name}")
+    opcode, _, fields = SPECS[name]
+    args = parts[1].split(",") if len(parts) == 2 else []
+    if len(args) != len(fields):
+        raise ValueError(f"{name}: требуется аргументов: {len(fields)}")
+    result = {"A": opcode}
+    for token, (key, _, width) in zip(args, fields):
+        try:
+            value = int(token.strip(), 0)
+        except ValueError as error:
+            raise ValueError(f"Некорректное целое: {token}") from error
+        if not 0 <= value < 1 << width:
+            raise ValueError(f"Поле {key}: допустимо 0..{(1 << width) - 1}")
+        result[key] = value
+    return result
