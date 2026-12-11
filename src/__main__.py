@@ -1,21 +1,25 @@
-"""Командная строка проекта."""
+"""Командная строка ассемблера."""
 import argparse
-import json
 from pathlib import Path
 from .assembler import parse
+from .codec import encode
 
 
 def main():
-    """Прочитать программу и показать промежуточное представление."""
+    """Собрать исходный файл и вывести число команд и тестовые байты."""
     parser = argparse.ArgumentParser(description="УВМ, вариант 21")
     parser.add_argument("source", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--test", action="store_true")
     args = parser.parse_args()
-    program = parse(args.source.read_text(encoding="utf-8"))
-    args.output.write_text(json.dumps(program), encoding="utf-8")
+    instructions = parse(args.source.read_text(encoding="utf-8"))
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_bytes(b"".join(encode(i) for i in instructions))
+    print(f"Число ассемблированных команд: {len(instructions)}")
     if args.test:
-        print(json.dumps(program, indent=2))
+        for item in instructions:
+            print(", ".join(f"{k}={v}" for k, v in item.items()))
+            print(", ".join(f"0x{byte:02X}" for byte in encode(item)))
 
 
 if __name__ == "__main__":
