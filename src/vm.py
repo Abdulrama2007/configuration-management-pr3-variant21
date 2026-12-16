@@ -1,4 +1,5 @@
 """Интерпретатор с раздельной памятью кода и 32-битных данных."""
+from .assembler import OP_BITREV, OP_LOAD, OP_READ, OP_WRITE
 from .codec import decode
 
 MEMORY_SIZE = 1 << 15
@@ -43,13 +44,13 @@ class VirtualMachine:
         """Выполнить базовую команду с прямой/косвенной адресацией."""
         opcode = item["A"]
         b, c = item["B"], item["C"]
-        if opcode == 70:
+        if opcode == OP_LOAD:
             self.write(b, c)
-        elif opcode == 189:
+        elif opcode == OP_READ:
             self.write(item["D"], self.read(self.read(c) + b))
-        elif opcode == 247:
+        elif opcode == OP_WRITE:
             self.write(self.read(c), self.read(b))
-        elif opcode == 155:
+        elif opcode == OP_BITREV:
             source = self.read(item["D"]) + c
             target = self.read(item["E"]) + b
             self.write(target, bitreverse(self.read(source)))

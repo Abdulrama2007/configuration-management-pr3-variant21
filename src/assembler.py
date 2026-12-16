@@ -1,11 +1,16 @@
 """Разбор традиционного ассемблера в поля инструкций УВМ."""
 
+OP_LOAD = 70
+OP_READ = 189
+OP_WRITE = 247
+OP_BITREV = 155
+
 SPECS = {
-    "LOAD": (70, 5, (("B", 8, 15), ("C", 23, 13))),
-    "READ": (189, 6, (("B", 8, 5), ("C", 13, 15), ("D", 28, 15))),
-    "WRITE": (247, 5, (("B", 8, 15), ("C", 23, 15))),
-    "BITREV": (155, 6, (("B", 8, 5), ("C", 13, 5),
-                         ("D", 18, 15), ("E", 33, 15))),
+    "LOAD": (OP_LOAD, 5, (("B", 8, 15), ("C", 23, 13))),
+    "READ": (OP_READ, 6, (("B", 8, 5), ("C", 13, 15), ("D", 28, 15))),
+    "WRITE": (OP_WRITE, 5, (("B", 8, 15), ("C", 23, 15))),
+    "BITREV": (OP_BITREV, 6, (("B", 8, 5), ("C", 13, 5),
+                              ("D", 18, 15), ("E", 33, 15))),
 }
 
 
@@ -24,12 +29,12 @@ def parse(text):
 
 def parse_line(line):
     """Проверить мнемонику, число аргументов и границы полей."""
-    parts = line.split(maxsplit=1)
-    name = parts[0].upper()
+    mnemonic, *operands = line.split(maxsplit=1)
+    name = mnemonic.upper()
     if name not in SPECS:
         raise ValueError(f"Неизвестная команда: {name}")
     opcode, _, fields = SPECS[name]
-    args = parts[1].split(",") if len(parts) == 2 else []
+    args = operands[0].split(",") if operands else []
     if len(args) != len(fields):
         raise ValueError(f"{name}: требуется аргументов: {len(fields)}")
     result = {"A": opcode}
